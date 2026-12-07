@@ -1,58 +1,26 @@
-import { readFile, writeFile } from "fs/promises";
-
-const FILE = process.env.NOTES_FILE || "notes-api/data/notes.json";
-
-async function readNotes() {
-  const data = await readFile(FILE, "utf-8");
-  return JSON.parse(data);
-}
-
-async function writeNotes(notes) {
-  await writeFile(FILE, JSON.stringify(notes, null, 2));
-}
+import { pool } from "../db.mjs";
 
 export async function getAllNotes() {
-  const notes = await readNotes();
-  return notes;
+  const result = await pool.query("SELECT * FROM notes ORDER BY id");
+  return result.rows;
 }
 
 export async function getNoteById(id) {
-  const notes = await readNotes();
-  const result = notes.find((note) => note.id === id);
-  if (result) {
-    return result;
-  } else {
-    return null;
-  }
+  const result = await pool.query("SELECT * FROM notes WHERE id = $1", [id])
+  return result.rows[0] || null;
 }
 
 export async function createNote(text) {
-  const notes = await readNotes();
-  const newNote = { id: Date.now(), text };
-  notes.push(newNote);
-  await writeNotes(notes);
-  return newNote;
+  const result = await pool.query("INSERT INTO notes (text) VALUES ($1) RETURNING *", [text]);
+  return result.rows[0];
 }
 
 export async function updateNote(id, text) {
-  const notes = await readNotes();
-  const result = notes.find((note) => note.id === id);
-  if (result) {
-    result.text = text;
-    await writeNotes(notes)
-    return result;
-  } else {
-    return null;
-  }
+  const result = await pool.query("UPDATE notes SET text = $1 WHERE id = $2 RETURNING*", [text, id])
+  return result.rows[0] || null;
 }
 
 export async function deleteNote(id) {
-  const notes = await readNotes();
-  const index = notes.findIndex((note) => note.id === id);
-  if (index === -1) {
-    return false;
-  }
-  notes.splice(index, 1);
-  await writeNotes(notes);
-  return true;
+  const result = await pool.query("DELETE FROM notes WHERE id = $1", [id])
+  return result.rowCount > 0;
 }
