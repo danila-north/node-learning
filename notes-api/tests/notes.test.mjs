@@ -1,18 +1,19 @@
-import { test, beforeEach } from "node:test";
+import { test, beforeEach, after } from "node:test";
+import { pool } from "../db.mjs";
 import assert from "node:assert/strict";
 import request from "supertest";
-import { writeFile } from "fs/promises";
 import app from "../app.mjs";
 
 const KEY = process.env.API_KEY;
 
 beforeEach(async () => {
-  const initial = [
-    { id: 1, text: "Первая" },
-    { id: 2, text: "Вторая" },
-  ];
-  await writeFile(process.env.NOTES_FILE, JSON.stringify(initial, null, 2));
-});
+  await pool.query("TRUNCATE notes RESTART IDENTITY");
+  await pool.query("INSERT INTO notes (text) VALUES ($1), ($2)", ["Первая", "Вторая"]);
+})
+
+after(async () => {
+  await pool.end();
+})
 
 test("GET /notes без ключа -> 401", async () => {
   const res = await request(app).get("/notes");

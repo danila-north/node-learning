@@ -1,6 +1,11 @@
 .env
+.env.test
 node_modules
 PROGRESS.md
 LOG.md
 ROADMAP.md
-notes-api/data/notes.test.json
+/generated/prisma
+.claude/
+.windsurf/
+.agents/
+skills-lock.json
