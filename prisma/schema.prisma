@@ -1,0 +1,91 @@
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model bank {
+  id      Int    @id @default(autoincrement())
+  name    String
+  balance Int
+}
+
+model big_users {
+  id    Int    @id @default(autoincrement())
+  email String
+  age   Int
+
+  @@index([email], map: "idx_big_users_email")
+}
+
+model customers {
+  id     Int      @id @default(autoincrement())
+  name   String
+  phone  String   @unique
+  orders orders[]
+}
+
+model expenses {
+  id       Int    @id @default(autoincrement())
+  category String
+  amount   Int
+}
+
+model notes {
+  id         Int       @id @default(autoincrement())
+  text       String
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model orders {
+  id          Int       @id @default(autoincrement())
+  customer_id Int
+  product_id  Int
+  quantity    Int
+  customers   customers @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  products    products  @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([customer_id], map: "idx_orders_customer_id")
+}
+
+model post_tags {
+  post_id Int
+  tag_id  Int
+  posts   posts @relation(fields: [post_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tags    tags  @relation(fields: [tag_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([post_id, tag_id])
+}
+
+model posts {
+  id        Int         @id @default(autoincrement())
+  user_id   Int?
+  title     String
+  post_tags post_tags[]
+  users     users?      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model products {
+  id     Int      @id @default(autoincrement())
+  name   String
+  price  Int
+  orders orders[]
+}
+
+model tags {
+  id        Int         @id @default(autoincrement())
+  name      String      @unique
+  post_tags post_tags[]
+}
+
+model users {
+  id    Int     @id @default(autoincrement())
+  name  String
+  posts posts[]
+}
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
