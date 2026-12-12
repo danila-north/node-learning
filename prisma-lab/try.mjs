@@ -21,21 +21,37 @@ const prisma = new PrismaClient({ adapter });
 // })
 // console.log(deleted);
 
-const notes = await prisma.notes.findMany({ 
-    where: { id: {gt: 5} },
-    orderBy: { id: "desc" },
-    take: 3
- })
- console.log(notes);
+// const notes = await prisma.notes.findMany({ 
+//     where: { id: {gt: 5} },
+//     orderBy: { id: "desc" },
+//     take: 3
+//  })
+//  console.log(notes);
 
- const sqlNotes = await prisma.notes.findMany({
-    where: { text: { contains: "SQL" } }
- })
-console.log(sqlNotes);
+//  const sqlNotes = await prisma.notes.findMany({
+//     where: { text: { contains: "SQL" } }
+//  })
+// console.log(sqlNotes);
 
 // const deleted = await prisma.notes.delete({
 //     where: {id: 11}
 // })
 // console.log(deleted);
+
+const products = await prisma.products.findMany({
+    where: { price: {lt: 1500} }
+})
+console.log(products);
+
+const notes = await prisma.posts.findMany({ 
+    where: {title: { contains: "notes"}}
+ })
+console.log(notes);
+
+const note = await prisma.notes.findMany({
+    where: { id: {lte: 5} },
+    orderBy: { id: "asc" }
+})
+console.log(note)
 
 await prisma.$disconnect();
